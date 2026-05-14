@@ -40,27 +40,55 @@ export function useTextDecalTexture(text) {
     ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
 
     const safeText = (text ?? '').trim() || ' '
-    const fontSize = Math.min(96, Math.floor(CANVAS_WIDTH / (safeText.length * 0.7 + 1)))
-    const fontFamily = '"Segoe UI", Arial, sans-serif'
+    const fontSize = Math.min(110, Math.floor(CANVAS_WIDTH / (safeText.length * 0.6 + 1)))
+    // Match the elegant serif font from the reference image
+    const fontFamily = '"Times New Roman", Times, serif'
 
-    ctx.font = `900 ${fontSize}px ${fontFamily}`
+    ctx.font = `bold ${fontSize}px ${fontFamily}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
 
-    // Outer glow / shadow for contrast on any background
-    ctx.shadowColor = 'rgba(0,0,0,0.9)'
-    ctx.shadowBlur = 8
-
-    // Stroke for border
-    ctx.strokeStyle = 'rgba(0,0,0,0.85)'
-    ctx.lineWidth = fontSize * 0.12
-    ctx.lineJoin = 'round'
-    ctx.strokeText(safeText, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2)
-
-    // Fill — white so it's visible on any bowl colour
+    // Borderless engraved text: solid dark fill on transparent background
     ctx.shadowBlur = 0
-    ctx.fillStyle = '#ffffff'
-    ctx.fillText(safeText, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2)
+    ctx.fillStyle = '#000000'
+    
+    // Draw text along a curve (smile arc) to naturally fit the bowl's conical surface
+    const x = CANVAS_WIDTH / 2
+    const y = CANVAS_HEIGHT / 2 + fontSize * 0.05
+    const radius = 600 // Curve radius
+    
+    // Calculate total width and letter spacing
+    const letterSpacing = fontSize * 0.08
+    let sumWidth = 0
+    for (let i = 0; i < safeText.length; i++) {
+      sumWidth += ctx.measureText(safeText[i]).width
+    }
+    sumWidth += (safeText.length > 0 ? safeText.length - 1 : 0) * letterSpacing
+    
+    const totalAngle = sumWidth / radius
+    
+    ctx.save()
+    ctx.translate(x, y - radius)
+    // Start at positive angle (LEFT side)
+    ctx.rotate(totalAngle / 2)
+    
+    for (let i = 0; i < safeText.length; i++) {
+      const char = safeText[i]
+      const charWidth = ctx.measureText(char).width
+      
+      // Rotate negatively to move towards the RIGHT
+      const halfCharAngle = (charWidth / 2) / radius
+      ctx.rotate(-halfCharAngle)
+      
+      ctx.save()
+      ctx.translate(0, radius)
+      ctx.fillText(char, 0, 0)
+      ctx.restore()
+      
+      const nextSpacingAngle = (charWidth / 2 + (i < safeText.length - 1 ? letterSpacing : 0)) / radius
+      ctx.rotate(-nextSpacingAngle)
+    }
+    ctx.restore()
 
     const tex = new THREE.CanvasTexture(canvas)
     tex.needsUpdate = true

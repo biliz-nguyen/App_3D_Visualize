@@ -12,16 +12,6 @@ export const ASSET_CATALOG = {
       name: 'Classic',
       glbUrl: placeholderBowlUrl,
     },
-    {
-      id: 'deep',
-      name: 'Deep',
-      glbUrl: placeholderBowlUrl,
-    },
-    {
-      id: 'elevated',
-      name: 'Elevated',
-      glbUrl: placeholderBowlUrl,
-    },
   ],
   stickers: [
     {
@@ -46,11 +36,12 @@ export const ASSET_CATALOG = {
     },
   ],
   colors: [
-    { id: 'cream', name: 'Cream', value: '#f8fafc' },
-    { id: 'slate', name: 'Slate', value: '#94a3b8' },
-    { id: 'sky', name: 'Sky', value: '#38bdf8' },
-    { id: 'rose', name: 'Rose', value: '#fb7185' },
-    { id: 'lime', name: 'Lime', value: '#a3e635' },
+    { id: 'black', name: 'Black', value: '#0f0f10' },
+    { id: 'white', name: 'White', value: '#f5f5f5' },
+    { id: 'silver', name: 'Silver', value: '#bfc3c7' },
+    { id: 'blue', name: 'Deep Blue', value: '#0f2a5f' },
+    { id: 'red', name: 'Red', value: '#b91c1c' },
+    { id: 'gold', name: 'Gold', value: '#d4af37' },
   ],
 }
 

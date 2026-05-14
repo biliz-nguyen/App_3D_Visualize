@@ -4,7 +4,7 @@ import { ASSET_CATALOG } from '../../assets/catalog'
 import { useConfiguratorStore } from '../../store/ConfiguratorStore'
 
 import { AssetGallery } from './AssetGallery'
-import { AdvancedColorPicker } from './AdvancedColorPicker'
+import { ColorPicker } from './ColorPicker'
 import { RotationKnob } from './RotationKnob'
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
@@ -45,43 +45,6 @@ function clamp(value, min, max) {
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 /**
- * Preset sticker gallery tile
- */
-function StickerTile({ sticker, isActive, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={sticker.name}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 4,
-        padding: '6px 4px',
-        borderRadius: 8,
-        border: isActive ? '1.5px solid #a78bfa' : '1.5px solid rgba(255,255,255,0.08)',
-        background: isActive ? 'rgba(167,139,250,0.12)' : 'rgba(255,255,255,0.03)',
-        cursor: 'pointer',
-        transition: 'all 0.15s',
-        minWidth: 54,
-        flex: '1 1 0',
-      }}
-    >
-      <img
-        src={sticker.textureUrl}
-        alt={sticker.name}
-        style={{ width: 32, height: 32, objectFit: 'contain' }}
-        draggable={false}
-      />
-      <span style={{ fontSize: 9, color: isActive ? '#c4b5fd' : '#71717a', whiteSpace: 'nowrap' }}>
-        {sticker.name}
-      </span>
-    </button>
-  )
-}
-
-/**
  * Scale slider with live value label
  */
 function ScaleSlider({ value, onChange, disabled }) {
@@ -97,17 +60,17 @@ function ScaleSlider({ value, onChange, disabled }) {
       </div>
       <input
         type="range"
-        min={0.5}
-        max={2.0}
+        min={0.1}
+        max={1.0}
         step={0.01}
-        value={value ?? 0.25}
+        value={value ?? 0.18}
         disabled={disabled}
         onChange={(e) => onChange(parseFloat(e.target.value))}
         style={{ width: '100%', cursor: disabled ? 'not-allowed' : 'pointer', accentColor: '#a78bfa' }}
       />
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, color: '#52525b' }}>
-        <span>0.5×</span>
-        <span>2.0×</span>
+        <span>0.1×</span>
+        <span>1.0×</span>
       </div>
     </div>
   )
@@ -169,7 +132,7 @@ export function Sidebar() {
 
   const updateStickerScale = (value) => {
     if (!selectedSticker) return
-    const next = clamp(Number.parseFloat(value), 0.5, 2.0)
+    const next = clamp(Number.parseFloat(value), 0.1, 1.0)
     if (!Number.isFinite(next)) return
     actions.updateSticker(selectedSticker.id, { scale: next })
   }
@@ -182,14 +145,9 @@ export function Sidebar() {
     })
   }
 
-  const activatePreset = (sticker) => {
-    actions.setActiveStickerAssetId(sticker.id)
-  }
-
   const placeTextDecal = () => {
     if (!petName.trim()) return
-    actions.setActiveStickerAssetId('text')
-    actions.setIsPlacingSticker(true)
+    actions.requestTextPlacement(petName.trim())
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -345,7 +303,11 @@ export function Sidebar() {
             </button>
             {isColorOpen ? (
               <div className={panelClass}>
-                <AdvancedColorPicker value={bowlColor} onChange={actions.setBowlColor} />
+                <ColorPicker
+                  colors={ASSET_CATALOG.colors}
+                  value={bowlColor}
+                  onChange={actions.setBowlColor}
+                />
               </div>
             ) : null}
           </section>
@@ -364,19 +326,16 @@ export function Sidebar() {
 
             {isStickerHubOpen ? (
               <div className={`${panelClass} space-y-4`}>
-
-                {/* ── Preset Gallery ── */}
+                {/* ── Preset Stickers ── */}
                 <div>
                   <div className={labelClass + ' mb-2'}>Preset Stickers</div>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    {ASSET_CATALOG.stickers.map((sticker) => (
-                      <StickerTile
-                        key={sticker.id}
-                        sticker={sticker}
-                        isActive={activeStickerAssetId === sticker.id}
-                        onClick={() => activatePreset(sticker)}
-                      />
-                    ))}
+                  <AssetGallery
+                    items={ASSET_CATALOG.stickers}
+                    selectedId={activeStickerAssetId}
+                    onSelect={actions.setActiveStickerAssetId}
+                  />
+                  <div style={{ marginTop: 6, fontSize: 10, color: '#52525b' }}>
+                    Click a preset, then click the bowl to place.
                   </div>
                 </div>
 
@@ -416,23 +375,7 @@ export function Sidebar() {
                       }}
                     >
                       <img src={customStickerUrl} alt="custom sticker preview" style={{ width: 28, height: 28, objectFit: 'contain' }} />
-                      <span style={{ fontSize: 11, color: '#c4b5fd', flex: 1 }}>Custom ready</span>
-                      <button
-                        type="button"
-                        onClick={() => activatePreset({ id: 'custom' })}
-                        style={{
-                          fontSize: 10,
-                          color: '#a78bfa',
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          padding: '2px 6px',
-                          borderRadius: 4,
-                          background: 'rgba(167,139,250,0.15)',
-                        }}
-                      >
-                        Select
-                      </button>
+                      <span style={{ fontSize: 11, color: '#c4b5fd', flex: 1 }}>Sticker ready</span>
                     </div>
                   ) : null}
                 </div>
@@ -478,9 +421,9 @@ export function Sidebar() {
                       ✏️ Place Name on Bowl
                     </button>
                     <div style={{ fontSize: 10, color: '#52525b' }}>
-                      {activeStickerAssetId === 'text' && isPlacingSticker
-                        ? '👆 Click on the bowl to place the name'
-                        : 'Type a name, then click the bowl after placing'}
+                      {petName.trim()
+                        ? 'Name decal will appear instantly on the bowl'
+                        : 'Type a name to place it on the bowl'}
                     </div>
                   </div>
                 </div>

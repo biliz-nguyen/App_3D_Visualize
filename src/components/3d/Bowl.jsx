@@ -21,9 +21,14 @@ export function Bowl({ modelUrl, children }) {
   const draggingStickerId = useConfiguratorStore((s) => s.draggingStickerId)
   const stickers = useConfiguratorStore((s) => s.stickers)
   const petName = useConfiguratorStore((s) => s.petName)
+  const pendingTextPlacement = useConfiguratorStore((s) => s.pendingTextPlacement)
   const addSticker = useConfiguratorStore((s) => s.actions.addSticker)
   const updateSticker = useConfiguratorStore((s) => s.actions.updateSticker)
   const endStickerDrag = useConfiguratorStore((s) => s.actions.endStickerDrag)
+  const clearPendingTextPlacement = useConfiguratorStore(
+    (s) => s.actions.clearPendingTextPlacement,
+  )
+  const setIsPlacingSticker = useConfiguratorStore((s) => s.actions.setIsPlacingSticker)
   const { nodes } = useGLTF(modelUrl)
 
   const { controls, raycaster, camera, pointer } = useThree()
@@ -140,6 +145,47 @@ export function Bowl({ modelUrl, children }) {
   }, [controls, draggingStickerId, endStickerDrag])
 
   useEffect(() => {
+    if (!pendingTextPlacement?.trim()) return
+    if (!bowlSurfaceRef.current) return
+
+    const center = new THREE.Vector2(0, 0)
+    raycaster.setFromCamera(center, camera)
+    const hits = raycaster.intersectObject(bowlSurfaceRef.current, false)
+
+    let transform = null
+    if (hits.length) {
+      transform = computeDecalTransform(hits[0], 0)
+    }
+
+    if (!transform) {
+      transform = {
+        position: [0, 0.0, 0.28],
+        rotation: [0, 0, 0],
+      }
+    }
+
+    addSticker({
+      type: 'text',
+      assetId: 'text',
+      text: pendingTextPlacement,
+      position: transform.position,
+      rotation: transform.rotation,
+      scale: 0.20,
+    })
+
+    clearPendingTextPlacement()
+    setIsPlacingSticker(false)
+  }, [
+    addSticker,
+    bowlSurfaceRef,
+    camera,
+    clearPendingTextPlacement,
+    pendingTextPlacement,
+    raycaster,
+    setIsPlacingSticker,
+  ])
+
+  useEffect(() => {
     if (!controls) return
     if (draggingStickerId) {
       controls.enabled = false
@@ -242,7 +288,7 @@ export function Bowl({ modelUrl, children }) {
         text: petName,
         position: transform.position,
         rotation: transform.rotation,
-        scale: 0.25,
+        scale: 0.20,
       })
     } else {
       addSticker({
@@ -251,7 +297,7 @@ export function Bowl({ modelUrl, children }) {
         textureUrl: activeStickerAssetId === 'custom' ? customStickerUrl : undefined,
         position: transform.position,
         rotation: transform.rotation,
-        scale: 0.25,
+        scale: 0.18,
       })
     }
   }

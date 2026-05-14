@@ -40,6 +40,8 @@ function createDefaultState() {
     // Pet name text for text-based decal
     petName: '',
 
+    pendingTextPlacement: null,
+
     foodSimEnabled: false,
   }
 }
@@ -94,6 +96,9 @@ export function createConfiguratorStore(initialState = {}) {
       setBowlTextureId: (bowlTextureId) => set({ bowlTextureId }),
 
       setPetName: (petName) => set({ petName }),
+      requestTextPlacement: (text) =>
+        set({ pendingTextPlacement: text, isPlacingSticker: false }),
+      clearPendingTextPlacement: () => set({ pendingTextPlacement: null }),
 
       setActiveStickerAssetId: (activeStickerAssetId) =>
         set({ activeStickerAssetId, isPlacingSticker: true, selectedStickerId: null }),
@@ -138,7 +143,7 @@ export function createConfiguratorStore(initialState = {}) {
           text: type === 'text' ? (partialSticker.text ?? '') : undefined,
           position: partialSticker.position ?? [0, 0.05 + index * 0.005, 0.22],
           rotation: partialSticker.rotation ?? [0, 0, 0],
-          scale: partialSticker.scale ?? 0.25,
+          scale: partialSticker.scale ?? 0.18,
         }
 
         set({
