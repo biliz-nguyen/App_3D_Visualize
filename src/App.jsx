@@ -3,7 +3,6 @@ import { Suspense } from 'react'
 
 import { BowlScene } from './components/3d/BowlScene'
 import { Sidebar } from './components/ui/Sidebar'
-import { InfoPanel } from './components/ui/InfoPanel'
 import { ThemeToggle } from './components/ui/ThemeToggle'
 import { ConfiguratorStoreProvider } from './store/ConfiguratorStore'
 import { useConfiguratorStore } from './store/ConfiguratorStore'
@@ -34,8 +33,6 @@ function AppShell() {
       <div className="pointer-events-auto absolute right-4 top-4 z-10 flex items-center gap-3">
         <ThemeToggle />
       </div>
-
-      <InfoPanel />
       <Sidebar />
     </div>
   )

@@ -12,6 +12,7 @@ function pickFirstMesh(nodes) {
 export function Bowl({ modelUrl, children }) {
   const bowlColor = useConfiguratorStore((s) => s.bowlColor)
   const bowlPosition = useConfiguratorStore((s) => s.bowlPosition)
+  const bowlScale = useConfiguratorStore((s) => s.bowlScale)
   const setBowlPosition = useConfiguratorStore((s) => s.actions.setBowlPosition)
   const setBowlDimensions = useConfiguratorStore((s) => s.actions.setBowlDimensions)
   const activeStickerAssetId = useConfiguratorStore((s) => s.activeStickerAssetId)
@@ -19,6 +20,7 @@ export function Bowl({ modelUrl, children }) {
   const isPlacingSticker = useConfiguratorStore((s) => s.isPlacingSticker)
   const draggingStickerId = useConfiguratorStore((s) => s.draggingStickerId)
   const stickers = useConfiguratorStore((s) => s.stickers)
+  const petName = useConfiguratorStore((s) => s.petName)
   const addSticker = useConfiguratorStore((s) => s.actions.addSticker)
   const updateSticker = useConfiguratorStore((s) => s.actions.updateSticker)
   const endStickerDrag = useConfiguratorStore((s) => s.actions.endStickerDrag)
@@ -93,7 +95,11 @@ export function Bowl({ modelUrl, children }) {
 
   useEffect(() => {
     if (!geometry) {
-      setBowlDimensions(fallbackDimensions)
+      setBowlDimensions({
+        width: fallbackDimensions.width * bowlScale,
+        height: fallbackDimensions.height * bowlScale,
+        depth: fallbackDimensions.depth * bowlScale,
+      })
       return
     }
 
@@ -109,9 +115,11 @@ export function Bowl({ modelUrl, children }) {
     box.getSize(size)
 
     if (targetMesh?.scale) size.multiply(targetMesh.scale)
+    size.multiplyScalar(bowlScale)
 
     setBowlDimensions({ width: size.x, height: size.y, depth: size.z })
   }, [
+    bowlScale,
     geometry,
     fallbackDimensions,
     setBowlDimensions,
@@ -221,18 +229,31 @@ export function Bowl({ modelUrl, children }) {
   const handleBowlPointerDown = (event) => {
     if (!isPlacingSticker || !activeStickerAssetId) return
     if (activeStickerAssetId === 'custom' && !customStickerUrl) return
+    if (activeStickerAssetId === 'text' && !petName.trim()) return
 
     event.stopPropagation()
     const transform = computeDecalTransform(event, 0)
     if (!transform) return
 
-    addSticker({
-      assetId: activeStickerAssetId,
-      textureUrl: activeStickerAssetId === 'custom' ? customStickerUrl : undefined,
-      position: transform.position,
-      rotation: transform.rotation,
-      scale: 0.25,
-    })
+    if (activeStickerAssetId === 'text') {
+      addSticker({
+        type: 'text',
+        assetId: 'text',
+        text: petName,
+        position: transform.position,
+        rotation: transform.rotation,
+        scale: 0.25,
+      })
+    } else {
+      addSticker({
+        type: 'image',
+        assetId: activeStickerAssetId,
+        textureUrl: activeStickerAssetId === 'custom' ? customStickerUrl : undefined,
+        position: transform.position,
+        rotation: transform.rotation,
+        scale: 0.25,
+      })
+    }
   }
 
   const content = geometry ? (
@@ -282,7 +303,7 @@ export function Bowl({ modelUrl, children }) {
       size={0.75}
       enabled={!draggingStickerId && !isPlacingSticker}
     >
-      <group ref={targetRef} position={bowlPosition}>
+      <group ref={targetRef} position={bowlPosition} scale={[bowlScale, bowlScale, bowlScale]}>
         {content}
       </group>
     </TransformControls>

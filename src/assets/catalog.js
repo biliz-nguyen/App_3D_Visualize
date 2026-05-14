@@ -2,6 +2,8 @@ import placeholderBowlUrl from './models/dog_bowl.glb?url'
 
 import pawStickerUrl from './stickers/paw.svg?url'
 import boneStickerUrl from './stickers/bone.svg?url'
+import leafStickerUrl from './stickers/leaf.png?url'
+import purplePawStickerUrl from './stickers/purple paw.png?url'
 
 export const ASSET_CATALOG = {
   bowls: [
@@ -10,17 +12,37 @@ export const ASSET_CATALOG = {
       name: 'Classic',
       glbUrl: placeholderBowlUrl,
     },
+    {
+      id: 'deep',
+      name: 'Deep',
+      glbUrl: placeholderBowlUrl,
+    },
+    {
+      id: 'elevated',
+      name: 'Elevated',
+      glbUrl: placeholderBowlUrl,
+    },
   ],
   stickers: [
     {
       id: 'paw',
-      name: 'Paw',
+      name: 'Paw 🐾',
       textureUrl: pawStickerUrl,
     },
     {
       id: 'bone',
-      name: 'Bone',
+      name: 'Bone 🦴',
       textureUrl: boneStickerUrl,
+    },
+    {
+      id: 'leaf',
+      name: 'Leaf 🍃',
+      textureUrl: leafStickerUrl,
+    },
+    {
+      id: 'purple-paw',
+      name: 'Purple Paw',
+      textureUrl: purplePawStickerUrl,
     },
   ],
   colors: [

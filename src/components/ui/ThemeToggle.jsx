@@ -31,21 +31,21 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      className={`relative flex h-9 w-20 items-center rounded-full border px-2 text-xs shadow-sm transition ${
+      className={`relative flex h-8 w-14 items-center rounded-full border px-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/50 ${
         isDark
-          ? 'border-white/10 bg-zinc-900 text-zinc-100'
+          ? 'border-white/10 bg-zinc-900/80 text-zinc-100'
           : 'border-black/10 bg-white text-zinc-800'
       }`}
       aria-label="Toggle theme"
     >
       <span
-        className={`absolute top-1/2 h-7 w-7 -translate-y-1/2 rounded-full transition ${
-          isDark ? 'translate-x-9 bg-zinc-800' : 'translate-x-0 bg-zinc-100'
+        className={`absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-full transition ${
+          isDark ? 'translate-x-6 bg-zinc-800' : 'translate-x-0 bg-zinc-100'
         }`}
       />
       <span className="relative z-10 flex w-full items-center justify-between">
-        <SunIcon className={`h-4 w-4 ${isDark ? 'opacity-40' : 'opacity-100'}`} />
-        <MoonIcon className={`h-4 w-4 ${isDark ? 'opacity-100' : 'opacity-40'}`} />
+        <SunIcon className={`h-3.5 w-3.5 ${isDark ? 'opacity-40' : 'opacity-100'}`} />
+        <MoonIcon className={`h-3.5 w-3.5 ${isDark ? 'opacity-100' : 'opacity-40'}`} />
       </span>
     </button>
   )
